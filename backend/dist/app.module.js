@@ -13,6 +13,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
 import { RoomsModule } from './rooms/rooms.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -24,6 +25,7 @@ AppModule = __decorate([
             HotelsModule,
             RoomsModule,
             BookingsModule,
+            PaymentsModule,
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',

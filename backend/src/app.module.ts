@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { HotelsModule } from './hotels/hotels.module.js';
 import { RoomsModule } from './rooms/rooms.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -17,6 +18,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     HotelsModule,
     RoomsModule,
     BookingsModule,
+    PaymentsModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.

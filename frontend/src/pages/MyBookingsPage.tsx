@@ -45,6 +45,18 @@ export default function MyBookingsPage() {
     }
   };
 
+  const handlePay = async (bookingId: string) => {
+    try {
+      await apiFetch('/payments', {
+        method: 'POST',
+        body: JSON.stringify({ bookingId, method: 'TRANSFER_BANK' }),
+      });
+      fetchBookings();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Pembayaran gagal');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">Booking Saya</h1>
@@ -85,6 +97,14 @@ export default function MyBookingsPage() {
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
                   {b.status}
                 </span>
+                {b.status === 'PENDING' && (
+                  <button
+                    onClick={() => handlePay(b.id)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                  >
+                    Bayar Sekarang
+                  </button>
+                )}
                 {b.status !== 'CANCELLED' && (
                   <button
                     onClick={() => handleCancel(b.id)}
