@@ -10,6 +10,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { HotelsModule } from './hotels/hotels.module.js';
+import { RoomsModule } from './rooms/rooms.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -18,6 +20,8 @@ AppModule = __decorate([
         imports: [
             PrismaModule,
             AuthModule,
+            HotelsModule,
+            RoomsModule,
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
