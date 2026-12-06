@@ -81,6 +81,20 @@ let AuthService = class AuthService {
             },
         });
     }
+    async updateProfile(userId, dto) {
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: dto,
+            select: {
+                id: true,
+                email: true,
+                fullName: true,
+                phone: true,
+                role: true,
+                createdAt: true,
+            },
+        });
+    }
     signToken(userId, email, role) {
         return this.jwtService.sign({
             sub: userId,

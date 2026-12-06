@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+@layer base {
+  a,
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}

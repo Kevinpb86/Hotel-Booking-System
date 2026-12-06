@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
 
+interface Payment {
+  id: string;
+  amount: number;
+  method: string;
+  status: string;
+  transactionId?: string;
+  paidAt?: string;
+}
+
 interface Booking {
   id: string;
   checkIn: string;
@@ -15,10 +24,18 @@ interface Booking {
       city: string;
     };
   };
+  payment?: Payment | null;
 }
+
+const PAYMENT_METHODS = [
+  { value: 'TRANSFER_BANK', label: 'Transfer Bank (VA)' },
+  { value: 'E_WALLET', label: 'E-Wallet (GoPay / OVO / Dana)' },
+  { value: 'CREDIT_CARD', label: 'Kartu Kredit / Debit' },
+];
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [methods, setMethods] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -46,10 +63,11 @@ export default function MyBookingsPage() {
   };
 
   const handlePay = async (bookingId: string) => {
+    const method = methods[bookingId] ?? 'TRANSFER_BANK';
     try {
       await apiFetch('/payments', {
         method: 'POST',
-        body: JSON.stringify({ bookingId, method: 'TRANSFER_BANK' }),
+        body: JSON.stringify({ bookingId, method }),
       });
       fetchBookings();
     } catch (err) {
@@ -58,11 +76,16 @@ export default function MyBookingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">Booking Saya</h1>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Booking Saya</h1>
+        <p className="text-xs text-slate-500">
+          Kelola reservasi kamar, pilih metode pembayaran, dan lihat bukti transaksi Anda.
+        </p>
+      </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -70,7 +93,7 @@ export default function MyBookingsPage() {
       {loading ? (
         <p className="text-sm text-slate-500">Memuat riwayat booking...</p>
       ) : bookings.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           Anda belum memiliki riwayat pemesanan.
         </div>
       ) : (
@@ -78,42 +101,83 @@ export default function MyBookingsPage() {
           {bookings.map((b) => (
             <div
               key={b.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
             >
-              <div>
-                <h2 className="font-semibold text-slate-900">
-                  {b.room.hotel.name} — Kamar {b.room.roomNumber} ({b.room.type})
-                </h2>
-                <p className="text-sm text-slate-600">
-                  {new Date(b.checkIn).toLocaleDateString('id-ID')} s/d{' '}
-                  {new Date(b.checkOut).toLocaleDateString('id-ID')}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-blue-600">
-                  Total: Rp {b.totalPrice.toLocaleString('id-ID')}
-                </p>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="font-bold text-slate-900">
+                    {b.room.hotel.name} — Kamar {b.room.roomNumber} ({b.room.type})
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {new Date(b.checkIn).toLocaleDateString('id-ID')} s/d{' '}
+                    {new Date(b.checkOut).toLocaleDateString('id-ID')}
+                  </p>
+                  <p className="mt-1.5 text-sm font-bold text-indigo-600">
+                    Total: Rp {b.totalPrice.toLocaleString('id-ID')}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className={
+                      b.status === 'CONFIRMED'
+                        ? 'rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700'
+                        : b.status === 'CANCELLED'
+                          ? 'rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700'
+                          : 'rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700'
+                    }
+                  >
+                    {b.status}
+                  </span>
+
+                  {b.status === 'PENDING' && (
+                    <>
+                      <select
+                        value={methods[b.id] ?? 'TRANSFER_BANK'}
+                        onChange={(e) =>
+                          setMethods((prev) => ({ ...prev, [b.id]: e.target.value }))
+                        }
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700"
+                      >
+                        {PAYMENT_METHODS.map((m) => (
+                          <option key={m.value} value={m.value}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        onClick={() => handlePay(b.id)}
+                        className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition"
+                      >
+                        Bayar Sekarang
+                      </button>
+                    </>
+                  )}
+
+                  {b.status !== 'CANCELLED' && (
+                    <button
+                      onClick={() => handleCancel(b.id)}
+                      className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition"
+                    >
+                      Batalkan
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                  {b.status}
-                </span>
-                {b.status === 'PENDING' && (
-                  <button
-                    onClick={() => handlePay(b.id)}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
-                  >
-                    Bayar Sekarang
-                  </button>
-                )}
-                {b.status !== 'CANCELLED' && (
-                  <button
-                    onClick={() => handleCancel(b.id)}
-                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                  >
-                    Batalkan
-                  </button>
-                )}
-              </div>
+              {b.payment?.status === 'PAID' && (
+                <div className="rounded-xl bg-emerald-50/70 border border-emerald-100 px-4 py-2.5 text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    ✓ Lunas via <strong>{b.payment.method}</strong> • No. Transaksi:{' '}
+                    <code>{b.payment.transactionId}</code>
+                  </span>
+                  {b.payment.paidAt && (
+                    <span className="text-[11px] text-emerald-700">
+                      {new Date(b.payment.paidAt).toLocaleString('id-ID')}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>

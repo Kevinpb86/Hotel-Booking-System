@@ -13,16 +13,26 @@ export class HotelsService {
     });
   }
 
-  findAll(city?: string) {
-    return this.prisma.hotel.findMany({
+  async findAll(city?: string) {
+    const hotels = await this.prisma.hotel.findMany({
       where: city ? { city: { contains: city } } : undefined,
       include: {
         _count: {
           select: { rooms: true },
         },
+        rooms: {
+          select: { pricePerNight: true },
+          orderBy: { pricePerNight: 'asc' },
+          take: 1,
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    return hotels.map(({ rooms, ...hotel }) => ({
+      ...hotel,
+      minPrice: rooms[0]?.pricePerNight ?? null,
+    }));
   }
 
   async findOne(id: string) {

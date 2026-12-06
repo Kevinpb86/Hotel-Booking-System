@@ -10,10 +10,11 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Post, Req, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Req, UseGuards, } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 let AuthController = class AuthController {
     authService;
@@ -28,6 +29,9 @@ let AuthController = class AuthController {
     }
     getProfile(req) {
         return this.authService.getProfile(req.user.userId);
+    }
+    updateProfile(req, dto) {
+        return this.authService.updateProfile(req.user.userId, dto);
     }
 };
 __decorate([
@@ -52,6 +56,15 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "getProfile", null);
+__decorate([
+    UseGuards(JwtAuthGuard),
+    Patch('me'),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, UpdateProfileDto]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "updateProfile", null);
 AuthController = __decorate([
     Controller('auth'),
     __metadata("design:paramtypes", [AuthService])
