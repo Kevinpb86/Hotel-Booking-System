@@ -6,6 +6,8 @@ import RegisterPage from './pages/RegisterPage';
 import MyBookingsPage from './pages/MyBookingsPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import RoomDetailPage from './pages/RoomDetailPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   const isLoggedIn = Boolean(localStorage.getItem('token'));
@@ -83,11 +85,13 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HotelsPage />} />
             <Route path="/hotels/:id" element={<HotelDetailPage />} />
+            <Route path="/rooms/:id" element={<RoomDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/my-bookings" element={<MyBookingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
 

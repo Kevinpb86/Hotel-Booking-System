@@ -86,7 +86,9 @@ export default function HotelsPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [confirmRoom, setConfirmRoom] = useState<Room | null>(null);
+  const [detailRoom, setDetailRoom] = useState<Room | null>(null);
   const [bookingLoading, setBookingLoading] = useState(false);
+  const today = new Date().toISOString().split('T')[0];
 
   const loadHotelAndRooms = async () => {
     setLoading(true);
@@ -245,8 +247,14 @@ export default function HotelsPage() {
               </svg>
               <input
                 type="date"
+                min={today}
                 value={checkIn}
-                onChange={(e) => setCheckIn(e.target.value)}
+                onChange={(e) => {
+                  setCheckIn(e.target.value);
+                  if (checkOut && e.target.value >= checkOut) {
+                    setCheckOut('');
+                  }
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
               />
             </div>
@@ -270,6 +278,7 @@ export default function HotelsPage() {
               </svg>
               <input
                 type="date"
+                min={checkIn || today}
                 value={checkOut}
                 onChange={(e) => setCheckOut(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
@@ -416,14 +425,23 @@ export default function HotelsPage() {
                           Rp {room.pricePerNight.toLocaleString('id-ID')}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => openConfirmModal(room)}
-                        disabled={!room.isAvailable}
-                        className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 transition"
-                      >
-                        {room.isAvailable ? 'Pesan Sekarang' : 'Penuh'}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/rooms/${room.id}`)}
+                          className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openConfirmModal(room)}
+                          disabled={!room.isAvailable}
+                          className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 transition"
+                        >
+                          {room.isAvailable ? 'Pesan' : 'Penuh'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -527,6 +545,70 @@ export default function HotelsPage() {
           </div>
         </section>
       </div>
+
+      {/* Modal Detail Kamar */}
+      {detailRoom && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
+            {detailRoom.imageUrl && (
+              <img
+                src={detailRoom.imageUrl}
+                alt={`Kamar ${detailRoom.roomNumber}`}
+                className="h-56 w-full object-cover"
+              />
+            )}
+            <div className="p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    {detailRoom.type}
+                  </span>
+                  <h3 className="mt-1 text-lg font-bold text-slate-900">
+                    Kamar {detailRoom.roomNumber}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailRoom(null)}
+                  className="text-slate-400 hover:text-slate-600 text-xl"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {detailRoom.description}
+              </p>
+
+              <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1">
+                <div>• Kapasitas maksimal: <strong>{detailRoom.capacity} orang</strong></div>
+                <div>• Check-in: <strong>14:00 WIB</strong> • Check-out: <strong>12:00 WIB</strong></div>
+                <div>• Termasuk: Wi-Fi gratis, AC, Smart TV, dan perlengkapan mandi</div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+                <div>
+                  <span className="text-[11px] text-slate-400 block">Harga per malam</span>
+                  <span className="text-lg font-bold text-indigo-600">
+                    Rp {detailRoom.pricePerNight.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = detailRoom;
+                    setDetailRoom(null);
+                    openConfirmModal(r);
+                  }}
+                  className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                >
+                  Pesan Kamar Ini
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal Konfirmasi Booking */}
       {confirmRoom && (
