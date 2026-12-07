@@ -344,81 +344,208 @@ export default function RoomDetailPage() {
           </div>
 
           {/* Tabbed Facilities */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-4 mb-4 text-xs font-semibold">
-              {(['utama', 'mandi', 'kebijakan'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setInfoTab(t)}
-                  className={
-                    infoTab === t
-                      ? 'rounded-full bg-slate-900 px-4 py-1.5 text-white'
-                      : 'rounded-full bg-slate-100 px-4 py-1.5 text-slate-600 hover:bg-slate-200'
-                  }
-                >
-                  {t === 'utama'
-                    ? 'Fasilitas Utama'
-                    : t === 'mandi'
-                      ? 'Kamar Mandi'
-                      : 'Kebijakan'}
-                </button>
-              ))}
+          <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 bg-slate-50/50">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Fasilitas & Kebijakan
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Semua kenyamanan yang tersedia di kamar ini
+                </p>
+              </div>
+              <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 text-xs font-semibold">
+                {(['utama', 'mandi', 'kebijakan'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setInfoTab(t)}
+                    className={
+                      infoTab === t
+                        ? 'rounded-full bg-slate-900 px-4 py-1.5 text-white transition'
+                        : 'rounded-full px-4 py-1.5 text-slate-600 hover:text-slate-900 transition'
+                    }
+                  >
+                    {t === 'utama'
+                      ? 'Fasilitas Utama'
+                      : t === 'mandi'
+                        ? 'Kamar Mandi'
+                        : 'Kebijakan'}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {infoTab === 'utama' && (
-              <div className="grid sm:grid-cols-2 gap-3 text-xs text-slate-700">
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  🛏️ Kasur King Size & Bantal Bulu Angsa
+            <div className="p-6">
+              {infoTab === 'utama' && (
+                <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      🛏️
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Kasur King Size
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Ortopedi premium & bantal bulu angsa
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      📺
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Smart TV 55"
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Netflix, YouTube & Disney+ siap pakai
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      📶
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Wi-Fi Fiber 100 Mbps
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Koneksi cepat & stabil di seluruh kamar
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      ☕
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Coffee Maker & Minibar
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Gratis isi ulang setiap hari
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      ❄️
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        AC Inverter & Balkon
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Balkon pribadi menghadap skyline kota
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 hover:border-indigo-200 hover:bg-indigo-50/30 transition">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      🥐
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Sarapan Gratis
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Buffet pagi untuk 2 orang tamu
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  📺 Smart TV 55" (Netflix, YouTube, Disney+)
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  📶 Wi-Fi Fiber Pribadi 100 Mbps
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  ☕ Coffee Maker & Minibar Gratis
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  ❄️ AC Inverter & Balkon Pribadi
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  🥐 Sarapan Gratis untuk 2 Orang
-                </div>
-              </div>
-            )}
+              )}
 
-            {infoTab === 'mandi' && (
-              <div className="grid sm:grid-cols-2 gap-3 text-xs text-slate-700">
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  🛁 Bathtub Marmer Mewah
+              {infoTab === 'mandi' && (
+                <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      🛁
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Bathtub Marmer
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Desain elegan dengan garam mandi
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      🚿
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Rain Shower
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Air panas & dingin bertekanan stabil
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      🧴
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Amenities Organik
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Sabun, sampo & lotion ramah lingkungan
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg">
+                      💨
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        Hair Dryer & Jubah
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        Jubah mandi katun & handuk lembut
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  🚿 Rain Shower Air Panas & Dingin
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  🧴 Amenities Sabun & Sampo Organik
-                </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
-                  💨 Hair Dryer & Jubah Mandi Katun
-                </div>
-              </div>
-            )}
+              )}
 
-            {infoTab === 'kebijakan' && (
-              <div className="space-y-2 text-xs text-slate-700">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  • <strong>Check-in:</strong> Mulai pukul 14:00 WIB
+              {infoTab === 'kebijakan' && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs">
+                    <span className="font-semibold text-slate-700">
+                      🕒 Waktu Check-in
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      Mulai 14:00 WIB
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-xs">
+                    <span className="font-semibold text-slate-700">
+                      🕛 Waktu Check-out
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      Maksimal 12:00 WIB
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-xs">
+                    <span className="font-semibold text-emerald-800">
+                      🛡️ Kebijakan Pembatalan
+                    </span>
+                    <span className="font-bold text-emerald-700">
+                      Gratis sebelum hari check-in
+                    </span>
+                  </div>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  • <strong>Check-out:</strong> Maksimal pukul 12:00 WIB
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  • <strong>Pembatalan:</strong> Gratis pembatalan sebelum hari check-in
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 

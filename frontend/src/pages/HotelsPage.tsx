@@ -24,6 +24,13 @@ interface Hotel {
   rooms: Room[];
 }
 
+interface ReviewItem {
+  id: string;
+  rating: number;
+  comment: string;
+  user: { fullName: string };
+}
+
 const ROOM_TYPES = ['Semua', 'STANDARD', 'DELUXE', 'SUITE'];
 
 const FACILITIES = [
@@ -79,7 +86,13 @@ export default function HotelsPage() {
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [activeType, setActiveType] = useState('Semua');
+  const [minCapacity, setMinCapacity] = useState(0);
+  const [sortBy, setSortBy] = useState('default');
   const [visibleCount, setVisibleCount] = useState(6);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewMsg, setReviewMsg] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [loading, setLoading] = useState(true);
@@ -109,7 +122,26 @@ export default function HotelsPage() {
 
   useEffect(() => {
     loadHotelAndRooms();
+    apiFetch<ReviewItem[]>('/reviews')
+      .then(setReviews)
+      .catch(() => {});
   }, []);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReviewMsg('');
+    try {
+      const created = await apiFetch<ReviewItem>('/reviews', {
+        method: 'POST',
+        body: JSON.stringify({ rating: reviewRating, comment: reviewComment }),
+      });
+      setReviews((prev) => [created, ...prev]);
+      setReviewComment('');
+      setReviewMsg('Terima kasih! Ulasan Anda telah ditambahkan.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengirim ulasan');
+    }
+  };
 
   const handleCheckAvailability = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,10 +214,14 @@ export default function HotelsPage() {
         )
       : 1;
 
-  const filteredRooms =
-    activeType === 'Semua'
-      ? rooms
-      : rooms.filter((r) => r.type === activeType);
+  const filteredRooms = rooms
+    .filter((r) => (activeType === 'Semua' ? true : r.type === activeType))
+    .filter((r) => r.capacity >= minCapacity)
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.pricePerNight - b.pricePerNight;
+      if (sortBy === 'price-desc') return b.pricePerNight - a.pricePerNight;
+      return 0;
+    });
 
   const displayedRooms = filteredRooms.slice(0, visibleCount);
 
@@ -309,7 +345,7 @@ export default function HotelsPage() {
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-6 py-12 space-y-16">
         {/* Section 1: Daftar Kamar */}
-        <section className="space-y-6">
+        <section id="kamar" className="scroll-mt-24 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold text-slate-900">
@@ -322,7 +358,7 @@ export default function HotelsPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               {ROOM_TYPES.map((type) => (
                 <button
                   key={type}
@@ -340,6 +376,25 @@ export default function HotelsPage() {
                   {type}
                 </button>
               ))}
+              <select
+                value={minCapacity}
+                onChange={(e) => setMinCapacity(Number(e.target.value))}
+                className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value={0}>Semua Kapasitas</option>
+                <option value={2}>Min. 2 Tamu</option>
+                <option value={3}>Min. 3 Tamu</option>
+                <option value={4}>Min. 4 Tamu</option>
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="default">Urutkan: Default</option>
+                <option value="price-asc">Harga Termurah</option>
+                <option value="price-desc">Harga Termahal</option>
+              </select>
             </div>
           </div>
 
@@ -463,7 +518,7 @@ export default function HotelsPage() {
         </section>
 
         {/* Section 2: Fasilitas Hotel */}
-        <section className="space-y-6">
+        <section id="fasilitas" className="scroll-mt-24 space-y-6">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Fasilitas Unggulan</h2>
             <p className="text-xs text-slate-500">
@@ -489,7 +544,7 @@ export default function HotelsPage() {
         </section>
 
         {/* Section 3: Ulasan Tamu */}
-        <section className="space-y-6">
+        <section id="ulasan" className="scroll-mt-24 space-y-6">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Kata Tamu Kami</h2>
             <p className="text-xs text-slate-500">
@@ -497,14 +552,23 @@ export default function HotelsPage() {
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-3">
-            {REVIEWS.map((r) => (
+            {(reviews.length > 0
+              ? reviews.map((r) => ({
+                  name: r.user.fullName,
+                  role: 'Tamu Terverifikasi',
+                  rating: r.rating,
+                  comment: r.comment,
+                }))
+              : REVIEWS
+            ).map((r, i) => (
               <div
-                key={r.name}
+                key={`${r.name}-${i}`}
                 className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="text-xs font-semibold text-amber-500 mb-2">
-                    ★★★★★ <span className="text-slate-500 font-normal">({r.rating})</span>
+                    {'★'.repeat(Math.round(r.rating))}{' '}
+                    <span className="text-slate-500 font-normal">({r.rating})</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed italic">
                     "{r.comment}"
@@ -517,6 +581,46 @@ export default function HotelsPage() {
               </div>
             ))}
           </div>
+
+          {Boolean(localStorage.getItem('token')) && (
+            <form
+              onSubmit={handleSubmitReview}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3"
+            >
+              <div className="text-sm font-bold text-slate-900">Tulis Ulasan Anda</div>
+              {reviewMsg && (
+                <div className="rounded-xl bg-emerald-50 p-2.5 text-xs text-emerald-700">
+                  {reviewMsg}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <select
+                  value={reviewRating}
+                  onChange={(e) => setReviewRating(Number(e.target.value))}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                >
+                  <option value={5}>★★★★★ (5)</option>
+                  <option value={4}>★★★★ (4)</option>
+                  <option value={3}>★★★ (3)</option>
+                </select>
+                <input
+                  type="text"
+                  required
+                  minLength={5}
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Bagikan pengalaman menginap Anda..."
+                  className="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                >
+                  Kirim Ulasan
+                </button>
+              </div>
+            </form>
+          )}
         </section>
 
         {/* Section 4: Keunggulan Layanan */}
