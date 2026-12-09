@@ -36,7 +36,7 @@ export default function LoginPage() {
       });
       localStorage.setItem('token', data.accessToken);
       localStorage.setItem('user', JSON.stringify(data.user));
-      navigate('/');
+      navigate(data.user.role === 'ADMIN' ? '/admin' : '/');
       window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login gagal');

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
 
@@ -12,13 +12,68 @@ interface RegisterResponse {
   };
 }
 
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: {
+            client_id: string;
+            callback: (res: { credential: string }) => void;
+          }) => void;
+          renderButton: (
+            el: HTMLElement,
+            options: { theme?: string; size?: string; width?: number; text?: string },
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const googleBtnRef = useRef<HTMLDivElement>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+
+  useEffect(() => {
+    if (!googleClientId || !window.google || !googleBtnRef.current) return;
+
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: async (response) => {
+        setError('');
+        setLoading(true);
+        try {
+          const data = await apiFetch<RegisterResponse>('/auth/google', {
+            method: 'POST',
+            body: JSON.stringify({ credential: response.credential }),
+          });
+          localStorage.setItem('token', data.accessToken);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          navigate('/');
+          window.location.reload();
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Daftar dengan Google gagal');
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
+
+    window.google.accounts.id.renderButton(googleBtnRef.current, {
+      theme: 'outline',
+      size: 'large',
+      width: 320,
+      text: 'signup_with',
+    });
+  }, [googleClientId, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,6 +202,20 @@ export default function RegisterPage() {
             {loading ? 'Memproses...' : 'Daftar Sekarang →'}
           </button>
         </form>
+
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-[11px] font-medium text-slate-400">atau</span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        {googleClientId ? (
+          <div ref={googleBtnRef} className="flex justify-center" />
+        ) : (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-[11px] text-amber-800">
+            Tambahkan <code>VITE_GOOGLE_CLIENT_ID</code> di <code>frontend/.env</code> untuk mengaktifkan tombol Google Sign-In asli.
+          </div>
+        )}
 
         <p className="mt-5 text-center text-xs text-slate-500">
           Sudah punya akun?{' '}

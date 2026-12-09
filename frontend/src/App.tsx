@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import HotelsPage from './pages/HotelsPage';
 import HotelDetailPage from './pages/HotelDetailPage';
 import LoginPage from './pages/LoginPage';
@@ -9,7 +9,9 @@ import ProfilePage from './pages/ProfilePage';
 import RoomDetailPage from './pages/RoomDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 
-export default function App() {
+function AppContent() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
   const isLoggedIn = Boolean(localStorage.getItem('token'));
   const userStr = localStorage.getItem('user');
   const isAdmin = userStr ? JSON.parse(userStr)?.role === 'ADMIN' : false;
@@ -21,8 +23,8 @@ export default function App() {
   };
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {!isAdminRoute && (
         <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
             {/* Brand */}
@@ -118,8 +120,9 @@ export default function App() {
             </div>
           </div>
         </header>
+      )}
 
-        <main className="w-full px-6 py-8">
+        <main className={isAdminRoute ? 'w-full' : 'w-full px-6 py-8'}>
           <Routes>
             <Route path="/" element={<HotelsPage />} />
             <Route path="/hotels/:id" element={<HotelDetailPage />} />
@@ -133,28 +136,37 @@ export default function App() {
           </Routes>
         </main>
 
-        <footer className="border-t border-slate-200 bg-white mt-12">
-          <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-900">HotelBooking</span>
-              <span>•</span>
-              <span>Sistem Pemesanan Hotel Modern</span>
+        {!isAdminRoute && (
+          <footer className="border-t border-slate-200 bg-white mt-12">
+            <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-slate-900">HotelBooking</span>
+                <span>•</span>
+                <span>Sistem Pemesanan Hotel Modern</span>
+              </div>
+              <div className="flex items-center gap-5">
+                <Link to="/" className="hover:text-slate-900">
+                  Jelajahi Hotel
+                </Link>
+                <Link to="/my-bookings" className="hover:text-slate-900">
+                  Booking Saya
+                </Link>
+                <Link to="/login" className="hover:text-slate-900">
+                  Masuk
+                </Link>
+              </div>
+              <div>© 2026 HotelBooking. All rights reserved.</div>
             </div>
-            <div className="flex items-center gap-5">
-              <Link to="/" className="hover:text-slate-900">
-                Jelajahi Hotel
-              </Link>
-              <Link to="/my-bookings" className="hover:text-slate-900">
-                Booking Saya
-              </Link>
-              <Link to="/login" className="hover:text-slate-900">
-                Masuk
-              </Link>
-            </div>
-            <div>© 2026 HotelBooking. All rights reserved.</div>
-          </div>
-        </footer>
+          </footer>
+        )}
       </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

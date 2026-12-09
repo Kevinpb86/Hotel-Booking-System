@@ -1,3 +1,10 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # Logs
 logs
 *.log
@@ -10,13 +17,22 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+*.tsbuildinfo
+coverage
 *.local
 
-# Editor directories and files
+# Local AI / Agent Tooling
+.claude/
+.agents/
+.windsurf/
+skills-lock.json
+
+# Editor directories and OS files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
