@@ -20,6 +20,18 @@ export async function apiFetch<T>(
   });
 
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      !path.startsWith('/auth/login') &&
+      !path.startsWith('/auth/register') &&
+      !path.startsWith('/auth/google')
+    ) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (window.location.pathname !== '/login') {
+        window.location.replace('/login');
+      }
+    }
     const err = await res.json().catch(() => ({}));
     const message = Array.isArray(err.message)
       ? err.message.join(', ')

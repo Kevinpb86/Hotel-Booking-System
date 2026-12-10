@@ -285,7 +285,7 @@ export default function RoomDetailPage() {
           <button
             type="button"
             onClick={() => setSlideIdx(2)}
-            className="group relative overflow-hidden rounded-3xl bg-slate-200 shadow-sm text-left"
+            className="card-3d group relative overflow-hidden rounded-3xl bg-slate-200 shadow-sm text-left"
           >
             <img
               src={slides[2].src}
@@ -300,7 +300,7 @@ export default function RoomDetailPage() {
           <button
             type="button"
             onClick={() => setSlideIdx(3)}
-            className="group relative overflow-hidden rounded-3xl bg-slate-200 shadow-sm text-left"
+            className="card-3d group relative overflow-hidden rounded-3xl bg-slate-200 shadow-sm text-left"
           >
             <img
               src={slides[3].src}
@@ -319,24 +319,24 @@ export default function RoomDetailPage() {
       <div className="grid gap-8 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm">
+            <div className="card-3d rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm hover:border-indigo-200">
               <div className="text-lg">📐</div>
               <div className="mt-1 text-xs font-bold text-slate-900">42 m²</div>
               <div className="text-[11px] text-slate-500">Luas Kamar</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm">
+            <div className="card-3d rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm hover:border-indigo-200">
               <div className="text-lg">🛏️</div>
               <div className="mt-1 text-xs font-bold text-slate-900">King Bed</div>
               <div className="text-[11px] text-slate-500">Kasur Ortopedi</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm">
+            <div className="card-3d rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm hover:border-indigo-200">
               <div className="text-lg">👥</div>
               <div className="mt-1 text-xs font-bold text-slate-900">
                 Maks. {room.capacity}
               </div>
               <div className="text-[11px] text-slate-500">Kapasitas</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm">
+            <div className="card-3d rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm hover:border-indigo-200">
               <div className="text-lg">🌆</div>
               <div className="mt-1 text-xs font-bold text-slate-900">City View</div>
               <div className="text-[11px] text-slate-500">Balkon</div>
@@ -725,7 +725,7 @@ export default function RoomDetailPage() {
               <Link
                 key={r.id}
                 to={`/rooms/${r.id}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition"
+                className="card-3d group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:border-indigo-300"
               >
                 <div className="relative h-40 overflow-hidden bg-slate-200">
                   {r.imageUrl && (

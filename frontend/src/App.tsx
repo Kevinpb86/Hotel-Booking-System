@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import HotelsPage from './pages/HotelsPage';
 import HotelDetailPage from './pages/HotelDetailPage';
@@ -8,6 +9,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import RoomDetailPage from './pages/RoomDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
+import HotelLogo from './components/HotelLogo';
 
 function AppContent() {
   const location = useLocation();
@@ -22,6 +24,63 @@ function AppContent() {
     window.location.href = '/';
   };
 
+  useEffect(() => {
+    let activeCard: HTMLElement | null = null;
+
+    const resetCard = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+      el.style.removeProperty('--mx');
+      el.style.removeProperty('--my');
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest('.card-3d') as HTMLElement | null;
+      if (activeCard && activeCard !== card) {
+        resetCard(activeCard);
+      }
+      activeCard = card;
+      if (!card) return;
+
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      const rx = ((0.5 - py) * 11).toFixed(2);
+      const ry = ((px - 0.5) * 11).toFixed(2);
+
+      card.style.setProperty('--rx', `${rx}deg`);
+      card.style.setProperty('--ry', `${ry}deg`);
+      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    };
+
+    const onPointerOut = (e: PointerEvent) => {
+      if (activeCard && (!e.relatedTarget || !activeCard.contains(e.relatedTarget as Node))) {
+        resetCard(activeCard);
+        activeCard = null;
+      }
+    };
+
+    const onBlur = () => {
+      resetCard(activeCard);
+      activeCard = null;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerout', onPointerOut);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      resetCard(activeCard);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerout', onPointerOut);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {!isAdminRoute && (
@@ -29,9 +88,7 @@ function AppContent() {
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
             {/* Brand */}
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 group-hover:scale-105 transition">
-                HB
-              </div>
+              <HotelLogo className="h-9 w-9 rounded-xl shadow-md shadow-indigo-600/20 group-hover:scale-105 transition" />
               <div>
                 <div className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
                   HotelBooking
@@ -140,7 +197,8 @@ function AppContent() {
           <footer className="border-t border-slate-200 bg-white mt-12">
             <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">HotelBooking</span>
+                <HotelLogo className="h-6 w-6 rounded-lg" />
+                <span className="font-bold text-slate-900">Grand Nusantara</span>
                 <span>•</span>
                 <span>Sistem Pemesanan Hotel Modern</span>
               </div>

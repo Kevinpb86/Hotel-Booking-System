@@ -435,7 +435,8 @@ export default function HotelsPage() {
                 {displayedRooms.map((room) => (
                   <div
                     key={room.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm hover:shadow-lg transition"
+                    onClick={() => navigate(`/rooms/${room.id}`)}
+                    className="card-3d cursor-pointer group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm hover:border-indigo-300"
                   >
                     <div>
                       <div className="relative h-48 overflow-hidden bg-slate-200">
@@ -483,14 +484,20 @@ export default function HotelsPage() {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => navigate(`/rooms/${room.id}`)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/rooms/${room.id}`);
+                          }}
                           className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                         >
                           Detail
                         </button>
                         <button
                           type="button"
-                          onClick={() => openConfirmModal(room)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openConfirmModal(room);
+                          }}
                           disabled={!room.isAvailable}
                           className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 transition"
                         >
@@ -529,7 +536,7 @@ export default function HotelsPage() {
             {FACILITIES.map((f) => (
               <div
                 key={f.name}
-                className="flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+                className="card-3d flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:border-indigo-200"
               >
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-xl">
                   {f.icon}
@@ -563,7 +570,7 @@ export default function HotelsPage() {
             ).map((r, i) => (
               <div
                 key={`${r.name}-${i}`}
-                className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm flex flex-col justify-between"
+                className="card-3d rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:border-indigo-200 flex flex-col justify-between"
               >
                 <div>
                   <div className="text-xs font-semibold text-amber-500 mb-2">
@@ -637,7 +644,7 @@ export default function HotelsPage() {
             {PERKS.map((perk) => (
               <div
                 key={perk.title}
-                className="rounded-2xl bg-slate-50 p-5 border border-slate-100"
+                className="card-3d rounded-2xl bg-slate-50 p-5 border border-slate-200/70 hover:border-indigo-200"
               >
                 <div className="text-2xl mb-3">{perk.icon}</div>
                 <h3 className="text-sm font-bold text-slate-900">{perk.title}</h3>

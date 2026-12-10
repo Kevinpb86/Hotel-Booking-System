@@ -32,16 +32,19 @@ enum PaymentStatus {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  email     String    @unique
-  password  String
-  fullName  String
-  phone     String?
-  role      Role      @default(GUEST)
-  bookings  Booking[]
-  reviews   Review[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id                String             @id @default(uuid())
+  email             String             @unique
+  password          String
+  fullName          String
+  phone             String?
+  notes             String?            @db.Text
+  role              Role               @default(GUEST)
+  bookings          Booking[]
+  reviews           Review[]
+  extraCharges      ExtraCharge[]
+  conciergeRequests ConciergeRequest[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model Hotel {
@@ -67,8 +70,9 @@ model Room {
   capacity      Int       @default(2)
   description   String?
   imageUrl      String?
-  isAvailable   Boolean   @default(true)
-  bookings      Booking[]
+  isAvailable        Boolean   @default(true)
+  housekeepingStatus String    @default("Siap Huni")
+  bookings           Booking[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -111,5 +115,26 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   rating    Int      @default(5)
   comment   String
+  createdAt DateTime @default(now())
+}
+
+model ExtraCharge {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        String
+  description String
+  category    String
+  amount      Int
+  createdAt   DateTime @default(now())
+}
+
+model ConciergeRequest {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  detail    String
+  status    String   @default("Terjadwal")
   createdAt DateTime @default(now())
 }

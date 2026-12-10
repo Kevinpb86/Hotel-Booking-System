@@ -38,4 +38,8 @@ export class UpdateRoomDto {
   @IsOptional()
   @IsBoolean()
   isAvailable?: boolean;
+
+  @IsOptional()
+  @IsString()
+  housekeepingStatus?: string;
 }

@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Patch,
   Post,
   Req,
@@ -13,6 +14,11 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { GoogleAuthDto } from './dto/google-auth.dto.js';
+import {
+  CreateConciergeRequestDto,
+  CreateExtraChargeDto,
+  UpdateGuestNotesDto,
+} from './dto/admin-guest.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { Roles } from './decorators/roles.decorator.js';
@@ -56,5 +62,42 @@ export class AuthController {
   @Get('users')
   findAllUsers() {
     return this.authService.findAllUsers();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Patch('users/:id/notes')
+  updateGuestNotes(
+    @Param('id') id: string,
+    @Body() dto: UpdateGuestNotesDto,
+  ) {
+    return this.authService.updateGuestNotes(id, dto.notes);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post('users/:id/charges')
+  addExtraCharge(
+    @Param('id') id: string,
+    @Body() dto: CreateExtraChargeDto,
+  ) {
+    return this.authService.addExtraCharge(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Post('users/:id/concierge')
+  addConciergeRequest(
+    @Param('id') id: string,
+    @Body() dto: CreateConciergeRequestDto,
+  ) {
+    return this.authService.addConciergeRequest(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Patch('concierge/:id')
+  toggleConciergeRequest(@Param('id') id: string) {
+    return this.authService.toggleConciergeRequest(id);
   }
 }

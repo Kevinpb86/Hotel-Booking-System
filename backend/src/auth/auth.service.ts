@@ -168,13 +168,72 @@ export class AuthService {
         email: true,
         fullName: true,
         phone: true,
+        notes: true,
         role: true,
         createdAt: true,
         _count: {
           select: { bookings: true },
         },
+        extraCharges: {
+          orderBy: { createdAt: 'asc' },
+        },
+        conciergeRequests: {
+          orderBy: { createdAt: 'desc' },
+        },
       },
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async updateGuestNotes(userId: string, notes: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { notes },
+      select: { id: true, notes: true },
+    });
+  }
+
+  async addExtraCharge(
+    userId: string,
+    dto: { date: string; description: string; category: string; amount: number },
+  ) {
+    return this.prisma.extraCharge.create({
+      data: {
+        userId,
+        date: dto.date,
+        description: dto.description,
+        category: dto.category,
+        amount: dto.amount,
+      },
+    });
+  }
+
+  async addConciergeRequest(
+    userId: string,
+    dto: { title: string; detail?: string },
+  ) {
+    return this.prisma.conciergeRequest.create({
+      data: {
+        userId,
+        title: dto.title,
+        detail: dto.detail ?? '',
+        status: 'Terjadwal',
+      },
+    });
+  }
+
+  async toggleConciergeRequest(id: string) {
+    const existing = await this.prisma.conciergeRequest.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new UnauthorizedException('Permintaan concierge tidak ditemukan');
+    }
+    return this.prisma.conciergeRequest.update({
+      where: { id },
+      data: {
+        status: existing.status === 'Terjadwal' ? 'Selesai' : 'Terjadwal',
+      },
     });
   }
 

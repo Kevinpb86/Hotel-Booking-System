@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
+import HotelLogo from '../components/HotelLogo';
 
 interface LoginResponse {
   accessToken: string;
@@ -58,9 +59,7 @@ export default function LoginPage() {
 
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-700 font-extrabold text-sm shadow-lg">
-              HB
-            </div>
+            <HotelLogo variant="light" className="h-10 w-10 shadow-lg" />
             <div>
               <div className="text-base font-bold tracking-tight">HotelBooking</div>
               <div className="text-[11px] text-indigo-200 font-medium">

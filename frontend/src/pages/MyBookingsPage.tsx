@@ -104,7 +104,7 @@ export default function MyBookingsPage() {
           {bookings.map((b) => (
             <div
               key={b.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+              className="card-3d rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-200 space-y-4"
             >
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
