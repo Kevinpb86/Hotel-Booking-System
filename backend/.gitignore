@@ -20,3 +20,5 @@ coverage/
 skills-lock.json
 .DS_Store
 Thumbs.db
+
+.vercel
