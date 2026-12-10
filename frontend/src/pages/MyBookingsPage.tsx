@@ -54,6 +54,65 @@ export default function MyBookingsPage() {
     fetchBookings();
   }, []);
 
+  const handlePrintTicket = (b: Booking) => {
+    const win = window.open('', '_blank', 'width=720,height=820');
+    if (!win) return;
+    const checkInStr = new Date(b.checkIn).toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    const checkOutStr = new Date(b.checkOut).toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    win.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <title>E-Ticket & Invoice - Kamar ${b.room.roomNumber}</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; padding: 32px; max-width: 640px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #4f46e5; padding-bottom: 16px; margin-bottom: 24px; }
+            .brand { font-size: 20px; font-weight: 700; color: #4f46e5; }
+            .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef2ff; color: #4338ca; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+            .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+            .label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+            .val { font-size: 14px; font-weight: 600; margin-top: 4px; }
+            .total { display: flex; justify-content: space-between; align-items: center; background: #eef2ff; padding: 16px; border-radius: 12px; font-weight: 700; color: #312e81; }
+            .footer { margin-top: 28px; font-size: 12px; color: #64748b; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">Grand Nusantara Hotel</div>
+              <div style="font-size:12px;color:#64748b;">E-Ticket & Bukti Reservasi Resmi</div>
+            </div>
+            <span class="badge">${b.status}</span>
+          </div>
+          <div class="grid">
+            <div class="box"><div class="label">Kode Booking</div><div class="val">${b.id.slice(0, 8).toUpperCase()}</div></div>
+            <div class="box"><div class="label">Kamar</div><div class="val">Kamar ${b.room.roomNumber} (${b.room.type})</div></div>
+            <div class="box"><div class="label">Check-in</div><div class="val">${checkInStr} • 14:00 WIB</div></div>
+            <div class="box"><div class="label">Check-out</div><div class="val">${checkOutStr} • 12:00 WIB</div></div>
+          </div>
+          <div class="total">
+            <span>Total Tagihan</span>
+            <span>Rp ${b.totalPrice.toLocaleString('id-ID')}</span>
+          </div>
+          <div class="footer">
+            Tunjukkan E-Ticket ini kepada petugas resepsionis saat proses check-in.
+          </div>
+          <script>window.onload = () => { window.print(); };</script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  };
+
   const handleCancel = async (id: string) => {
     try {
       await apiFetch(`/bookings/${id}/cancel`, { method: 'PATCH' });
@@ -158,12 +217,21 @@ export default function MyBookingsPage() {
                   )}
 
                   {b.status !== 'CANCELLED' && (
-                    <button
-                      onClick={() => setConfirmCancelId(b.id)}
-                      className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition"
-                    >
-                      Batalkan
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handlePrintTicket(b)}
+                        className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition"
+                      >
+                        Cetak E-Ticket
+                      </button>
+                      <button
+                        onClick={() => setConfirmCancelId(b.id)}
+                        className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition"
+                      >
+                        Batalkan
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

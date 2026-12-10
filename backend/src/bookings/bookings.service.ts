@@ -56,9 +56,20 @@ export class BookingsService {
         );
       }
 
-      const totalPrice = nights * room.pricePerNight;
+      const basePrice = nights * room.pricePerNight;
+      const promoMap: Record<string, number> = {
+        GRAND10: 10,
+        VIP15: 15,
+        WEEKEND20: 20,
+      };
+      const normalizedPromo = dto.promoCode?.trim().toUpperCase();
+      const discountPct = normalizedPromo ? (promoMap[normalizedPromo] ?? 0) : 0;
+      const totalPrice = Math.max(
+        0,
+        basePrice - Math.round((basePrice * discountPct) / 100),
+      );
 
-      return tx.booking.create({
+      const booking = await tx.booking.create({
         data: {
           userId,
           roomId: dto.roomId,
@@ -77,6 +88,13 @@ export class BookingsService {
           },
         },
       });
+
+      // Structured confirmation email hook (siap dihubungkan ke SMTP/Nodemailer)
+      console.info(
+        `[MAIL_CONFIRMATION] Booking ${booking.id} | Room ${booking.room.roomNumber} | Total Rp ${booking.totalPrice.toLocaleString('id-ID')}${discountPct > 0 ? ` (Promo ${normalizedPromo} -${discountPct}%)` : ''}`,
+      );
+
+      return booking;
     });
   }
 

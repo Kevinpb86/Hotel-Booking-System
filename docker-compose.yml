@@ -1,7 +1,8 @@
+version: '3.9'
+
 services:
   mysql:
     image: mysql:8.0
-    container_name: hotel_booking_mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -10,6 +11,26 @@ services:
       - '3306:3306'
     volumes:
       - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    environment:
+      DATABASE_URL: mysql://root:rootpassword@mysql:3306/hotel_booking
+      JWT_SECRET: change-this-secret-in-production
+      PORT: 3000
+    ports:
+      - '3000:3000'
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
 
 volumes:
   mysql_data:

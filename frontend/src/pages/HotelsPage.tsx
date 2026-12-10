@@ -87,6 +87,8 @@ export default function HotelsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [activeType, setActiveType] = useState('Semua');
   const [minCapacity, setMinCapacity] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState('default');
   const [visibleCount, setVisibleCount] = useState(6);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -217,6 +219,8 @@ export default function HotelsPage() {
   const filteredRooms = rooms
     .filter((r) => (activeType === 'Semua' ? true : r.type === activeType))
     .filter((r) => r.capacity >= minCapacity)
+    .filter((r) => (maxPrice > 0 ? r.pricePerNight <= maxPrice : true))
+    .filter((r) => (onlyAvailable ? r.isAvailable : true))
     .sort((a, b) => {
       if (sortBy === 'price-asc') return a.pricePerNight - b.pricePerNight;
       if (sortBy === 'price-desc') return b.pricePerNight - a.pricePerNight;
@@ -386,6 +390,29 @@ export default function HotelsPage() {
                 <option value={3}>Min. 3 Tamu</option>
                 <option value={4}>Min. 4 Tamu</option>
               </select>
+              <select
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value={0}>Harga: Semua</option>
+                <option value={1000000}>Maks. Rp 1 Jt</option>
+                <option value={2000000}>Maks. Rp 2 Jt</option>
+                <option value={3500000}>Maks. Rp 3,5 Jt</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setOnlyAvailable((v) => !v)}
+                className={
+                  onlyAvailable
+                    ? 'rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white transition'
+                    : 'rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-300 transition'
+                }
+              >
+                {onlyAvailable ? '✓ Tersedia Saja' : 'Tersedia Saja'}
+              </button>
+
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}

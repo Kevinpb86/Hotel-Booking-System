@@ -37,6 +37,21 @@ export default function RoomDetailPage() {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; percent: number } | null>(null);
+  const [promoError, setPromoError] = useState('');
+  const [toast, setToast] = useState<{ text: string; type: 'success' | 'info' } | null>(null);
+
+  const showToast = (text: string, type: 'success' | 'info' = 'success') => {
+    setToast({ text, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const PROMO_CODES: Record<string, number> = {
+    GRAND10: 10,
+    VIP15: 15,
+    WEEKEND20: 20,
+  };
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -154,6 +169,23 @@ export default function RoomDetailPage() {
   const totalRoomPrice = nights * room.pricePerNight;
   const totalExtraGuestFee = nights * extraGuestFeePerNight;
   const totalPrice = totalRoomPrice + totalExtraGuestFee;
+  const discountAmount = appliedPromo
+    ? Math.round((totalPrice * appliedPromo.percent) / 100)
+    : 0;
+  const finalTotalPrice = Math.max(0, totalPrice - discountAmount);
+
+  const handleApplyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    setPromoError('');
+    if (!code) return;
+    const pct = PROMO_CODES[code];
+    if (!pct) {
+      setPromoError('Kode promo tidak valid. Coba GRAND10, VIP15, atau WEEKEND20.');
+      return;
+    }
+    setAppliedPromo({ code, percent: pct });
+    showToast(`Promo ${code} (-${pct}%) berhasil diterapkan!`);
+  };
 
   const handleBook = async () => {
     setMessage('');
@@ -170,9 +202,15 @@ export default function RoomDetailPage() {
     try {
       await apiFetch('/bookings', {
         method: 'POST',
-        body: JSON.stringify({ roomId: room.id, checkIn, checkOut }),
+        body: JSON.stringify({
+          roomId: room.id,
+          checkIn,
+          checkOut,
+          ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
+        }),
       });
       setMessage('Booking berhasil dibuat! Silakan cek halaman Booking Saya untuk pembayaran.');
+      showToast('Reservasi berhasil dibuat!');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat booking');
     } finally {
@@ -680,12 +718,56 @@ export default function RoomDetailPage() {
                   <span>Sarapan & Pajak</span>
                   <span className="font-semibold text-emerald-600">Termasuk</span>
                 </div>
+
+                {/* Promo Code Input */}
+                <div className="pt-1">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder="Kode promo (cth: GRAND10)"
+                      className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 uppercase placeholder:normal-case focus:border-indigo-500 focus:outline-none"
+                    />
+                    {appliedPromo ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedPromo(null);
+                          setPromoInput('');
+                          setPromoError('');
+                        }}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-medium text-rose-600 hover:bg-rose-100 transition"
+                      >
+                        Hapus
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleApplyPromo}
+                        className="rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-[11px] font-medium text-indigo-700 hover:bg-indigo-100 transition"
+                      >
+                        Pakai
+                      </button>
+                    )}
+                  </div>
+                  {promoError && (
+                    <p className="mt-1 text-[11px] text-rose-600">{promoError}</p>
+                  )}
+                  {appliedPromo && (
+                    <div className="mt-1.5 flex justify-between text-emerald-600 font-medium">
+                      <span>Diskon {appliedPromo.code} ({appliedPromo.percent}%)</span>
+                      <span>- Rp {discountAmount.toLocaleString('id-ID')}</span>
+                    </div>
+                  )}
+                </div>
+
                 <div className="border-t border-dashed border-slate-200 pt-2.5 flex items-center justify-between">
                   <span className="text-sm font-bold text-slate-900">
                     Total Estimasi
                   </span>
                   <span className="text-lg font-extrabold text-indigo-600">
-                    Rp {totalPrice.toLocaleString('id-ID')}
+                    Rp {finalTotalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
               </div>
@@ -788,6 +870,14 @@ export default function RoomDetailPage() {
           >
             ›
           </button>
+        </div>
+      )}
+      {toast && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-xs font-medium text-slate-800 shadow-xl">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            ✓
+          </span>
+          <span>{toast.text}</span>
         </div>
       )}
     </div>

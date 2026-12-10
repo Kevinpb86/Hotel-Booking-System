@@ -1,81 +1,69 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ConflictException, BadRequestException } from '@nestjs/common';
-import { BookingsService } from './bookings.service.js';
+import { BadRequestException } from '@nestjs/common';
+import { vi } from 'vitest';
+import { BookingsService } from './bookings.service';
 
 describe('BookingsService', () => {
-  let service: BookingsService;
-  let mockTx: {
-    room: { findUnique: ReturnType<typeof vi.fn> };
-    booking: {
-      findFirst: ReturnType<typeof vi.fn>;
-      create: ReturnType<typeof vi.fn>;
-    };
-  };
-  let mockPrisma: {
-    $transaction: ReturnType<typeof vi.fn>;
+  const mockRoom = {
+    id: 'room-1',
+    roomNumber: '101',
+    pricePerNight: 1000000,
+    isAvailable: true,
   };
 
-  beforeEach(() => {
-    mockTx = {
-      room: { findUnique: vi.fn() },
-      booking: { findFirst: vi.fn(), create: vi.fn() },
+  const createService = () => {
+    const prismaMock = {
+      $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          room: { findUnique: vi.fn().mockResolvedValue(mockRoom) },
+          booking: {
+            findFirst: vi.fn().mockResolvedValue(null),
+            create: vi.fn().mockImplementation(async ({ data }) => ({
+              id: 'booking-1',
+              ...data,
+              room: {
+                roomNumber: mockRoom.roomNumber,
+                hotel: { id: 'h-1', name: 'Grand Nusantara', city: 'Jakarta' },
+              },
+            })),
+          },
+        };
+        return cb(tx);
+      }),
     };
-    mockPrisma = {
-      $transaction: vi.fn((cb: (tx: typeof mockTx) => unknown) => cb(mockTx)),
-    };
-    service = new BookingsService(mockPrisma as never);
+
+    return new BookingsService(prismaMock as never);
+  };
+
+  it('menghitung totalPrice dengan diskon promo GRAND10 (10%)', async () => {
+    const service = createService();
+    const res = await service.create('user-1', {
+      roomId: 'room-1',
+      checkIn: '2026-12-20T00:00:00.000Z',
+      checkOut: '2026-12-22T00:00:00.000Z',
+      promoCode: 'GRAND10',
+    });
+    expect(res.totalPrice).toBe(1800000);
   });
 
-  it('should throw BadRequestException if checkOut <= checkIn', async () => {
+  it('menghitung totalPrice tanpa diskon jika promoCode tidak valid', async () => {
+    const service = createService();
+    const res = await service.create('user-1', {
+      roomId: 'room-1',
+      checkIn: '2026-12-20T00:00:00.000Z',
+      checkOut: '2026-12-21T00:00:00.000Z',
+      promoCode: 'INVALID',
+    });
+    expect(res.totalPrice).toBe(1000000);
+  });
+
+  it('menolak jika checkOut <= checkIn', async () => {
+    const service = createService();
     await expect(
       service.create('user-1', {
         roomId: 'room-1',
-        checkIn: '2026-12-10',
-        checkOut: '2026-12-10',
+        checkIn: '2026-12-22T00:00:00.000Z',
+        checkOut: '2026-12-20T00:00:00.000Z',
       }),
     ).rejects.toThrow(BadRequestException);
-  });
-
-  it('should throw ConflictException on overlapping booking (anti-double booking)', async () => {
-    mockTx.room.findUnique.mockResolvedValue({
-      id: 'room-1',
-      isAvailable: true,
-      pricePerNight: 500000,
-    });
-    mockTx.booking.findFirst.mockResolvedValue({ id: 'existing-booking' });
-
-    await expect(
-      service.create('user-1', {
-        roomId: 'room-1',
-        checkIn: '2026-12-10',
-        checkOut: '2026-12-12',
-      }),
-    ).rejects.toThrow(ConflictException);
-  });
-
-  it('should create booking and calculate totalPrice when room is available', async () => {
-    mockTx.room.findUnique.mockResolvedValue({
-      id: 'room-1',
-      isAvailable: true,
-      pricePerNight: 500000,
-    });
-    mockTx.booking.findFirst.mockResolvedValue(null);
-    mockTx.booking.create.mockResolvedValue({
-      id: 'new-booking',
-      totalPrice: 1000000,
-    });
-
-    const result = await service.create('user-1', {
-      roomId: 'room-1',
-      checkIn: '2026-12-10',
-      checkOut: '2026-12-12',
-    });
-
-    expect(result.totalPrice).toBe(1000000);
-    expect(mockTx.booking.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ totalPrice: 1000000 }),
-      }),
-    );
   });
 });

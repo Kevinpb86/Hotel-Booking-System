@@ -1415,6 +1415,44 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Log Aktivitas Admin (Audit Trail) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Log Aktivitas Admin
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Catatan operasional terbaru pada kamar, reservasi, dan housekeeping.
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                      Audit Trail
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 text-xs">
+                    {bookings.slice(0, 4).map((bk) => (
+                      <div key={bk.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                          <span className="text-slate-700">
+                            Reservasi <span className="font-medium text-slate-900">Kamar {bk.room.roomNumber}</span> oleh{' '}
+                            <span className="font-medium text-slate-900">{bk.user.fullName}</span> ({bk.status})
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {formatDateShort(bk.checkIn)}
+                        </span>
+                      </div>
+                    ))}
+                    {bookings.length === 0 && (
+                      <div className="py-4 text-center text-slate-400">
+                        Belum ada aktivitas operasional tercatat.
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             );
           })()}
@@ -2726,6 +2764,93 @@ export default function AdminDashboardPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Kalender Okupansi Kamar (7 Hari ke Depan) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Kalender Okupansi Kamar (7 Hari)
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Pantau jadwal kamar terisi dan ketersediaan unit dalam sepekan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> Terisi
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-emerald-100 border border-emerald-300" /> Kosong
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[11px] text-slate-400">
+                          <th className="py-2 pr-4 font-medium">Kamar</th>
+                          {Array.from({ length: 7 }).map((_, idx) => {
+                            const d = new Date();
+                            d.setDate(d.getDate() + idx);
+                            return (
+                              <th key={idx} className="py-2 px-2 text-center font-medium">
+                                {d.toLocaleDateString('id-ID', {
+                                  weekday: 'short',
+                                  day: '2-digit',
+                                })}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {rooms.slice(0, 8).map((rm) => (
+                          <tr key={rm.id}>
+                            <td className="py-2 pr-4 font-medium text-slate-800 whitespace-nowrap">
+                              Kamar {rm.roomNumber}{' '}
+                              <span className="text-[10px] font-normal text-slate-400">
+                                ({rm.type})
+                              </span>
+                            </td>
+                            {Array.from({ length: 7 }).map((_, idx) => {
+                              const day = new Date();
+                              day.setHours(12, 0, 0, 0);
+                              day.setDate(day.getDate() + idx);
+                              const dayTime = day.getTime();
+                              const occupied = bookings.some(
+                                (bk) =>
+                                  bk.room.roomNumber === rm.roomNumber &&
+                                  bk.status !== 'CANCELLED' &&
+                                  new Date(bk.checkIn).getTime() <= dayTime &&
+                                  new Date(bk.checkOut).getTime() > dayTime,
+                              );
+                              return (
+                                <td key={idx} className="py-1.5 px-1.5 text-center">
+                                  <div
+                                    title={
+                                      occupied
+                                        ? `Kamar ${rm.roomNumber}: Terisi`
+                                        : `Kamar ${rm.roomNumber}: Kosong`
+                                    }
+                                    className={
+                                      occupied
+                                        ? 'mx-auto h-5 w-full max-w-[56px] rounded-md bg-indigo-500/90 text-[10px] leading-5 text-white'
+                                        : 'mx-auto h-5 w-full max-w-[56px] rounded-md border border-emerald-200 bg-emerald-50/70 text-[10px] leading-5 text-emerald-700'
+                                    }
+                                  >
+                                    {occupied ? 'Terisi' : 'Kosong'}
+                                  </div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             );
           })()}
@@ -3152,24 +3277,32 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div className="grid grid-cols-3 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextUrl = window.prompt(
-                                'Masukkan URL foto kamar:',
-                                editingRoom.imageUrl ?? '',
-                              );
-                              if (nextUrl !== null) {
-                                setEditingRoom({
-                                  ...editingRoom,
-                                  imageUrl: nextUrl.trim(),
-                                });
-                              }
-                            }}
-                            className="col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
-                          >
+                          <label className="col-span-2 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-center text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
                             Ganti Foto
-                          </button>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                if (file.size > 5 * 1024 * 1024) {
+                                  setError('Ukuran foto maksimal 5 MB.');
+                                  return;
+                                }
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                  if (typeof reader.result === 'string') {
+                                    setEditingRoom({
+                                      ...editingRoom,
+                                      imageUrl: reader.result,
+                                    });
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }}
+                            />
+                          </label>
                           <button
                             type="button"
                             onClick={() =>
@@ -3450,6 +3583,93 @@ export default function AdminDashboardPage() {
                         Pilih kamar untuk melihat detail.
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Kalender Okupansi Kamar (7 Hari ke Depan) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Kalender Okupansi Kamar (7 Hari)
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Pantau jadwal kamar terisi dan ketersediaan unit dalam sepekan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> Terisi
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-emerald-100 border border-emerald-300" /> Kosong
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[11px] text-slate-400">
+                          <th className="py-2 pr-4 font-medium">Kamar</th>
+                          {Array.from({ length: 7 }).map((_, idx) => {
+                            const d = new Date();
+                            d.setDate(d.getDate() + idx);
+                            return (
+                              <th key={idx} className="py-2 px-2 text-center font-medium">
+                                {d.toLocaleDateString('id-ID', {
+                                  weekday: 'short',
+                                  day: '2-digit',
+                                })}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {rooms.slice(0, 8).map((rm) => (
+                          <tr key={rm.id}>
+                            <td className="py-2 pr-4 font-medium text-slate-800 whitespace-nowrap">
+                              Kamar {rm.roomNumber}{' '}
+                              <span className="text-[10px] font-normal text-slate-400">
+                                ({rm.type})
+                              </span>
+                            </td>
+                            {Array.from({ length: 7 }).map((_, idx) => {
+                              const day = new Date();
+                              day.setHours(12, 0, 0, 0);
+                              day.setDate(day.getDate() + idx);
+                              const dayTime = day.getTime();
+                              const occupied = bookings.some(
+                                (bk) =>
+                                  bk.room.roomNumber === rm.roomNumber &&
+                                  bk.status !== 'CANCELLED' &&
+                                  new Date(bk.checkIn).getTime() <= dayTime &&
+                                  new Date(bk.checkOut).getTime() > dayTime,
+                              );
+                              return (
+                                <td key={idx} className="py-1.5 px-1.5 text-center">
+                                  <div
+                                    title={
+                                      occupied
+                                        ? `Kamar ${rm.roomNumber}: Terisi`
+                                        : `Kamar ${rm.roomNumber}: Kosong`
+                                    }
+                                    className={
+                                      occupied
+                                        ? 'mx-auto h-5 w-full max-w-[56px] rounded-md bg-indigo-500/90 text-[10px] leading-5 text-white'
+                                        : 'mx-auto h-5 w-full max-w-[56px] rounded-md border border-emerald-200 bg-emerald-50/70 text-[10px] leading-5 text-emerald-700'
+                                    }
+                                  >
+                                    {occupied ? 'Terisi' : 'Kosong'}
+                                  </div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
@@ -3759,6 +3979,93 @@ export default function AdminDashboardPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Kalender Okupansi Kamar (7 Hari ke Depan) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Kalender Okupansi Kamar (7 Hari)
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Pantau jadwal kamar terisi dan ketersediaan unit dalam sepekan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> Terisi
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-emerald-100 border border-emerald-300" /> Kosong
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[11px] text-slate-400">
+                          <th className="py-2 pr-4 font-medium">Kamar</th>
+                          {Array.from({ length: 7 }).map((_, idx) => {
+                            const d = new Date();
+                            d.setDate(d.getDate() + idx);
+                            return (
+                              <th key={idx} className="py-2 px-2 text-center font-medium">
+                                {d.toLocaleDateString('id-ID', {
+                                  weekday: 'short',
+                                  day: '2-digit',
+                                })}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {rooms.slice(0, 8).map((rm) => (
+                          <tr key={rm.id}>
+                            <td className="py-2 pr-4 font-medium text-slate-800 whitespace-nowrap">
+                              Kamar {rm.roomNumber}{' '}
+                              <span className="text-[10px] font-normal text-slate-400">
+                                ({rm.type})
+                              </span>
+                            </td>
+                            {Array.from({ length: 7 }).map((_, idx) => {
+                              const day = new Date();
+                              day.setHours(12, 0, 0, 0);
+                              day.setDate(day.getDate() + idx);
+                              const dayTime = day.getTime();
+                              const occupied = bookings.some(
+                                (bk) =>
+                                  bk.room.roomNumber === rm.roomNumber &&
+                                  bk.status !== 'CANCELLED' &&
+                                  new Date(bk.checkIn).getTime() <= dayTime &&
+                                  new Date(bk.checkOut).getTime() > dayTime,
+                              );
+                              return (
+                                <td key={idx} className="py-1.5 px-1.5 text-center">
+                                  <div
+                                    title={
+                                      occupied
+                                        ? `Kamar ${rm.roomNumber}: Terisi`
+                                        : `Kamar ${rm.roomNumber}: Kosong`
+                                    }
+                                    className={
+                                      occupied
+                                        ? 'mx-auto h-5 w-full max-w-[56px] rounded-md bg-indigo-500/90 text-[10px] leading-5 text-white'
+                                        : 'mx-auto h-5 w-full max-w-[56px] rounded-md border border-emerald-200 bg-emerald-50/70 text-[10px] leading-5 text-emerald-700'
+                                    }
+                                  >
+                                    {occupied ? 'Terisi' : 'Kosong'}
+                                  </div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             );
           })()}
@@ -3896,6 +4203,44 @@ export default function AdminDashboardPage() {
                         );
                       })}
                     </div>
+                  </div>
+                </div>
+
+                {/* Log Aktivitas Admin (Audit Trail) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Log Aktivitas Admin
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Catatan operasional terbaru pada kamar, reservasi, dan housekeeping.
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                      Audit Trail
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 text-xs">
+                    {bookings.slice(0, 4).map((bk) => (
+                      <div key={bk.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                          <span className="text-slate-700">
+                            Reservasi <span className="font-medium text-slate-900">Kamar {bk.room.roomNumber}</span> oleh{' '}
+                            <span className="font-medium text-slate-900">{bk.user.fullName}</span> ({bk.status})
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {formatDateShort(bk.checkIn)}
+                        </span>
+                      </div>
+                    ))}
+                    {bookings.length === 0 && (
+                      <div className="py-4 text-center text-slate-400">
+                        Belum ada aktivitas operasional tercatat.
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -4265,6 +4610,44 @@ export default function AdminDashboardPage() {
                         Jadwalkan Inspeksi
                       </button>
                     </div>
+                  </div>
+                </div>
+
+                {/* Log Aktivitas Admin (Audit Trail) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Log Aktivitas Admin
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Catatan operasional terbaru pada kamar, reservasi, dan housekeeping.
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                      Audit Trail
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-100 text-xs">
+                    {bookings.slice(0, 4).map((bk) => (
+                      <div key={bk.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                          <span className="text-slate-700">
+                            Reservasi <span className="font-medium text-slate-900">Kamar {bk.room.roomNumber}</span> oleh{' '}
+                            <span className="font-medium text-slate-900">{bk.user.fullName}</span> ({bk.status})
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {formatDateShort(bk.checkIn)}
+                        </span>
+                      </div>
+                    ))}
+                    {bookings.length === 0 && (
+                      <div className="py-4 text-center text-slate-400">
+                        Belum ada aktivitas operasional tercatat.
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -4656,6 +5039,93 @@ export default function AdminDashboardPage() {
                         Pilih baris folio di tabel untuk melihat detail tagihan.
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Kalender Okupansi Kamar (7 Hari ke Depan) */}
+                <div className="rounded-2xl border-[1.5px] border-indigo-200 bg-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium text-slate-900">
+                        Kalender Okupansi Kamar (7 Hari)
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Pantau jadwal kamar terisi dan ketersediaan unit dalam sepekan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> Terisi
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-emerald-100 border border-emerald-300" /> Kosong
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 text-[11px] text-slate-400">
+                          <th className="py-2 pr-4 font-medium">Kamar</th>
+                          {Array.from({ length: 7 }).map((_, idx) => {
+                            const d = new Date();
+                            d.setDate(d.getDate() + idx);
+                            return (
+                              <th key={idx} className="py-2 px-2 text-center font-medium">
+                                {d.toLocaleDateString('id-ID', {
+                                  weekday: 'short',
+                                  day: '2-digit',
+                                })}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {rooms.slice(0, 8).map((rm) => (
+                          <tr key={rm.id}>
+                            <td className="py-2 pr-4 font-medium text-slate-800 whitespace-nowrap">
+                              Kamar {rm.roomNumber}{' '}
+                              <span className="text-[10px] font-normal text-slate-400">
+                                ({rm.type})
+                              </span>
+                            </td>
+                            {Array.from({ length: 7 }).map((_, idx) => {
+                              const day = new Date();
+                              day.setHours(12, 0, 0, 0);
+                              day.setDate(day.getDate() + idx);
+                              const dayTime = day.getTime();
+                              const occupied = bookings.some(
+                                (bk) =>
+                                  bk.room.roomNumber === rm.roomNumber &&
+                                  bk.status !== 'CANCELLED' &&
+                                  new Date(bk.checkIn).getTime() <= dayTime &&
+                                  new Date(bk.checkOut).getTime() > dayTime,
+                              );
+                              return (
+                                <td key={idx} className="py-1.5 px-1.5 text-center">
+                                  <div
+                                    title={
+                                      occupied
+                                        ? `Kamar ${rm.roomNumber}: Terisi`
+                                        : `Kamar ${rm.roomNumber}: Kosong`
+                                    }
+                                    className={
+                                      occupied
+                                        ? 'mx-auto h-5 w-full max-w-[56px] rounded-md bg-indigo-500/90 text-[10px] leading-5 text-white'
+                                        : 'mx-auto h-5 w-full max-w-[56px] rounded-md border border-emerald-200 bg-emerald-50/70 text-[10px] leading-5 text-emerald-700'
+                                    }
+                                  >
+                                    {occupied ? 'Terisi' : 'Kosong'}
+                                  </div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
